@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOCKET GOLD NOLLAND — Cổng Cộng Tác Viên</title>
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --panel: #141419;
+      --panel-2: #1c1c24;
+      --gold: #f3c65f;
+      --gold-2: #c9922b;
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --border: rgba(243, 198, 95, 0.25);
+      --danger: #ef4444;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: radial-gradient(circle at top, #1d170b 0%, var(--bg) 55%); color: var(--text); min-height: 100vh; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 20px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+    .gold-text { background: linear-gradient(135deg, #ffe599, var(--gold), var(--gold-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .btn { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #111; border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+    .btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn.locked { opacity: .55; cursor: not-allowed; }
+    .input, select { width: 100%; background: var(--panel-2); border: 1px solid rgba(255,255,255,.12); color: var(--text); border-radius: 10px; padding: 10px 12px; margin-top: 6px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-top: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .auth-box { max-width: 460px; margin: 40px auto; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab.active { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #111; border-color: transparent; }
+    .banner { background: linear-gradient(135deg, rgba(243,198,95,.18), rgba(201,146,43,.06)); border: 1px solid var(--gold); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .nav button { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 600; cursor: pointer; }
+    .nav button.active { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #111; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(243,198,95,.16); color: var(--gold); border: 1px solid var(--border); }
+    .kpi-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--gold); margin: 6px 0; }
+    .msg { margin-top: 10px; font-size: 13px; color: var(--gold); }
+    .msg.err { color: var(--danger); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- AUTH SECTION -->
+    <div id="authSection" class="card auth-box">
+      <h1 class="gold-text" style="font-size:24px;text-align:center;">LOCKET GOLD NOLLAND</h1>
+      <p style="text-align:center;color:var(--muted);font-size:13px;margin:6px 0 18px;">Cổng Cộng Tác Viên (Mặc định cấp bậc S1)</p>
+      <div class="tabs">
+        <button id="tabLogin" class="tab active" onclick="switchAuth('login')">Đăng nhập</button>
+        <button id="tabRegister" class="tab" onclick="switchAuth('register')">Đăng ký</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <label>Gmail <input class="input" type="email" id="loginEmail" required placeholder="ctv@gmail.com" /></label>
+        <label>Mật khẩu <input class="input" type="password" id="loginPass" required placeholder="••••••••" /></label>
+        <button class="btn" style="width:100%;margin-top:16px;" type="submit">Đăng nhập</button>
+      </form>
+
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <label>Tên đăng nhập <input class="input" type="text" id="regUsername" required placeholder="vd: minhquan_s1" /></label>
+        <label>Gmail <input class="input" type="email" id="regEmail" required placeholder="email@gmail.com" /></label>
+        <label>Mật khẩu <input class="input" type="password" id="regPass" required minlength="6" placeholder="Ít nhất 6 ký tự" /></label>
+        <label>Xác nhận lại mật khẩu <input class="input" type="password" id="regConfirm" required placeholder="Nhập lại mật khẩu" /></label>
+        <label>Số điện thoại <input class="input" type="tel" id="regPhone" required placeholder="09xxxxxxxx" /></label>
+        <button class="btn" style="width:100%;margin-top:16px;" type="submit">Đăng ký tài khoản CTV</button>
+      </form>
+      <div id="authMsg" class="msg"></div>
+    </div>
+
+    <!-- APP SECTION -->
+    <div id="appSection" class="hidden">
+      <div class="banner">
+        <div>
+          <div style="font-size:18px;font-weight:800;" class="gold-text">
+            Chúc mừng bạn đã trở thành công tác viên của LOCKET GOLD NOLLAND
+          </div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;">
+            Tài khoản: <strong id="topUser"></strong> • Vị trí: <span class="badge" id="topRank">S1</span>
+          </div>
+        </div>
+        <button class="btn secondary" onclick="logout()">Đăng xuất</button>
+      </div>
+
+      <!-- 5 MỤC ĐIỀU HƯỚNG -->
+      <div class="nav">
+        <button class="active" data-page="home" onclick="openPage('home', this)">1. Trang chủ</button>
+        <button data-page="catalog" onclick="openPage('catalog', this)">2. Danh mục</button>
+        <button data-page="customers" onclick="openPage('customers', this)">3. Số lượng khách hàng</button>
+        <button data-page="profile" onclick="openPage('profile', this)">4. Thông tin tài khoản</button>
+        <button data-page="support" onclick="openPage('support', this)">5. Hỗ trợ & Quy trình</button>
+      </div>
+
+      <!-- 1. TRANG CHỦ -->
+      <section id="page-home" class="card">
+        <h2 class="gold-text" style="margin-bottom:10px;">Giới thiệu Locket Gold & Nội quy CTV</h2>
+        <p style="color:var(--muted);line-height:1.6;">
+          <strong>Locket Gold</strong> hỗ trợ nâng cấp trải nghiệm chia sẻ ảnh trên Locket. Cổng web nội bộ này dành riêng cho CTV đã đạt cấp bậc <strong>S1</strong> trở lên.
+        </p>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="kpi-card">
+            <div class="badge">Thử việc (5 ngày)</div>
+            <p style="margin-top:10px;line-height:1.6;">
+              • Chỉ tiêu: <strong>10 khách hàng</strong><br/>
+              • Quyền lợi: Có nhận lương & xét duyệt lên CTV chính thức (S1).
+            </p>
+          </div>
+          <div class="kpi-card">
+            <div class="badge">Điều kiện truy cập web</div>
+            <p style="margin-top:10px;line-height:1.6;">
+              • Chỉ những CTV lên <strong>S1</strong> mới được cấp quyền sử dụng cổng web nội bộ này.
+            </p>
+          </div>
+        </div>
+
+        <h3 class="gold-text" style="margin:20px 0 8px;">Hệ thống cấp bậc & Lương KPI</h3>
+        <table>
+          <thead>
+            <tr><th>Cấp bậc</th><th>Điều kiện lên hạng</th><th>KPI bắt buộc</th><th>Lương đạt KPI</th><th>Lương không đạt KPI</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>S1</strong></td><td>Vừa lên chính thức</td><td>5 khách / 3 ngày</td><td>150.000đ / tuần</td><td>50.000đ / tuần</td></tr>
+            <tr><td><strong>S2</strong></td><td>Doanh thu 1 tháng +40 đơn</td><td>10 khách / 7 ngày</td><td>200.000đ / tuần</td><td>100.000đ / tuần</td></tr>
+            <tr><td><strong>S3 (VIP)</strong></td><td>Doanh thu 3 tháng +100 đơn</td><td>50 khách / 1 tháng</td><td>1.000.000đ – 1.500.000đ / tháng</td><td>500.000đ / tuần</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 2. DANH MỤC (KPI TUẦN / KPI THÁNG KHÓA TỚI S3) -->
+      <section id="page-catalog" class="card hidden">
+        <h2 class="gold-text" style="margin-bottom:12px;">Danh mục KPI</h2>
+        <div class="grid-2">
+          <div class="kpi-card">
+            <div class="badge">Đang mở • Dành cho S1</div>
+            <h3 style="margin-top:10px;">KPI theo tuần</h3>
+            <div class="kpi-val" id="weeklyKpiVal">0 / 5 khách</div>
+            <p style="color:var(--muted);font-size:13px;">Mốc S1: 5 khách / 3 ngày (Lương chuẩn 150.000đ/tuần, không đạt 50.000đ/tuần).</p>
+          </div>
+
+          <div class="kpi-card" id="monthlyKpiCard">
+            <div class="badge" id="monthlyBadge">Tạm khóa • Mở khi lên S3</div>
+            <h3 style="margin-top:10px;">KPI theo tháng</h3>
+            <div class="kpi-val" id="monthlyKpiVal">🔒 Đã khóa</div>
+            <p id="monthlyDesc" style="color:var(--muted);font-size:13px;">
+              Chỉ mở khi Admin đưa tài khoản lên cấp bậc <strong>S3</strong> (mục tiêu 50 khách/tháng).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SỐ LƯỢNG KHÁCH HÀNG -->
+      <section id="page-customers" class="card hidden">
+        <h2 class="gold-text" style="margin-bottom:10px;">Số lượng khách hàng</h2>
+        <div class="grid-3">
+          <div class="kpi-card">
+            <div style="color:var(--muted);font-size:13px;">Tổng khách đã chốt</div>
+            <div class="kpi-val" id="totalCustomers">0</div>
+          </div>
+          <div class="kpi-card">
+            <div style="color:var(--muted);font-size:13px;">Tiến độ tuần (S1)</div>
+            <div class="kpi-val" id="weekProgress">0%</div>
+          </div>
+          <div class="kpi-card">
+            <div style="color:var(--muted);font-size:13px;">Trạng thái S3</div>
+            <div class="kpi-val" id="s3StatusText">Chưa mở</div>
+          </div>
+        </div>
+
+        <form class="grid-2" style="margin-top:16px;" onsubmit="addCustomer(event)">
+          <input class="input" id="custId" required placeholder="Tên ID Locket / SĐT bảo hành" />
+          <div style="display:flex;gap:8px;align-items:flex-end;">
+            <button class="btn" type="submit">+ Thêm khách</button>
+          </div>
+        </form>
+
+        <table>
+          <thead><tr><th>STT</th><th>ID / SĐT khách</th><th>Ngày chốt</th><th>Xóa</th></tr></thead>
+          <tbody id="custTableBody"></tbody>
+        </table>
+      </section>
+
+      <!-- 4. THÔNG TIN TÀI KHOẢN -->
+      <section id="page-profile" class="card hidden">
+        <h2 class="gold-text" style="margin-bottom:10px;">Thông tin tài khoản</h2>
+        <form onsubmit="saveProfile(event)" class="grid-2">
+          <label>Họ và tên <input class="input" id="profName" required placeholder="Nhập họ và tên" /></label>
+          <label>Ngày tháng năm sinh <input class="input" type="date" id="profDob" required /></label>
+          <label>Vị trí (Mặc định S1)
+            <select id="profRank" onchange="onRankChange()">
+              <option value="S1">S1 (Mặc định)</option>
+              <option value="S2">S2</option>
+              <option value="S3">S3 (Mở KPI tháng)</option>
+            </select>
+          </label>
+          <label>Gmail <input class="input" id="profEmail" disabled /></label>
+          <div style="grid-column:1/-1;margin-top:8px;">
+            <button class="btn" type="submit">Lưu thông tin tài khoản</button>
+            <span id="profMsg" class="msg" style="margin-left:12px;"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- 5. HỖ TRỢ & QUY TRÌNH -->
+      <section id="page-support" class="card hidden">
+        <h2 class="gold-text" style="margin-bottom:10px;">Quy trình 6 bước & Hỗ trợ CTV</h2>
+        <ol style="padding-left:20px;line-height:1.8;color:var(--text);">
+          <li>Tìm khách hàng và xác định nhu cầu nâng cấp Locket Gold.</li>
+          <li>Giới thiệu Locket Gold (không liên quan VPN hay iCloud).</li>
+          <li>Thu chuyển khoản đủ phí trước khi thao tác.</li>
+          <li>Xin ID Locket hoặc SĐT bảo hành của khách.</li>
+          <li>Gửi thông tin / hướng dẫn hỗ trợ qua Zalo <strong>0862126239</strong>.</li>
+          <li>Ghi nhận khách vào mục <strong>Số lượng khách hàng</strong> & bảng theo dõi.</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = "locket_gold_nolland_users_v1";
+    const SESSION_KEY = "locket_gold_nolland_session_v1";
+
+    const getUsers = () => JSON.parse(localStorage.getItem(DB_KEY) || "[]");
+    const saveUsers = (u) => localStorage.setItem(DB_KEY, JSON.stringify(u));
+    const getCurrentEmail = () => localStorage.getItem(SESSION_KEY);
+
+    function switchAuth(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("tabLogin").classList.toggle("active", isLogin);
+      document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("authMsg").textContent = "";
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const username = document.getElementById("regUsername").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("regPass").value;
+      const confirm = document.getElementById("regConfirm").value;
+      const phone = document.getElementById("regPhone").value.trim();
+      const msg = document.getElementById("authMsg");
+
+      if (pass !== confirm) {
+        msg.textContent = "Mật khẩu xác nhận không khớp.";
+        msg.classList.add("err");
+        return;
+      }
+      const users = getUsers();
+      if (users.some(u => u.email === email)) {
+        msg.textContent = "Gmail này đã được đăng ký.";
+        msg.classList.add("err");
+        return;
+      }
+      users.push({
+        username, email, pass, phone,
+        fullName: "", dob: "", rank: "S1",
+        customers: []
+      });
+      saveUsers(users);
+      localStorage.setItem(SESSION_KEY, email);
+      msg.classList.remove("err");
+      renderApp();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value;
+      const msg = document.getElementById("authMsg");
+      const user = getUsers().find(u => u.email === email && u.pass === pass);
+      if (!user) {
+        msg.textContent = "Sai Gmail hoặc mật khẩu.";
+        msg.classList.add("err");
+        return;
+      }
+      localStorage.setItem(SESSION_KEY, email);
+      msg.classList.remove("err");
+      renderApp();
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("authSection").classList.remove("hidden");
+    }
+
+    function getCurrentUser() {
+      const email = getCurrentEmail();
+      return getUsers().find(u => u.email === email) || null;
+    }
+
+    function updateCurrentUser(mutator) {
+      const email = getCurrentEmail();
+      const users = getUsers();
+      const idx = users.findIndex(u => u.email === email);
+      if (idx === -1) return null;
+      mutator(users[idx]);
+      saveUsers(users);
+      return users[idx];
+    }
+
+    function openPage(page, btn) {
+      document.querySelectorAll("[id^='page-']").forEach(el => el.classList.add("hidden"));
+      document.getElementById("page-" + page).classList.remove("hidden");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function addCustomer(e) {
+      e.preventDefault();
+      const input = document.getElementById("custId");
+      const val = input.value.trim();
+      if (!val) return;
+      updateCurrentUser(u => {
+        u.customers.unshift({ id: val, date: new Date().toLocaleDateString("vi-VN") });
+      });
+      input.value = "";
+      renderApp();
+    }
+
+    function removeCustomer(index) {
+      updateCurrentUser(u => u.customers.splice(index, 1));
+      renderApp();
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      const fullName = document.getElementById("profName").value.trim();
+      const dob = document.getElementById("profDob").value;
+      const rank = document.getElementById("profRank").value;
+      updateCurrentUser(u => {
+        u.fullName = fullName;
+        u.dob = dob;
+        u.rank = rank;
+      });
+      document.getElementById("profMsg").textContent = "Đã lưu thông tin!";
+      renderApp();
+    }
+
+    function onRankChange() {
+      const rank = document.getElementById("profRank").value;
+      updateCurrentUser(u => { u.rank = rank; });
+      renderApp();
+    }
+
+    function renderApp() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("appSection").classList.remove("hidden");
+
+      const rank = user.rank || "S1";
+      const isS3 = rank === "S3";
+      const total = user.customers.length;
+
+      document.getElementById("topUser").textContent = user.fullName || user.username || user.email;
+      document.getElementById("topRank").textContent = rank;
+
+      // KPI
+      document.getElementById("weeklyKpiVal").textContent = `${total} / 5 khách`;
+      const mCard = document.getElementById("monthlyKpiCard");
+      const mBadge = document.getElementById("monthlyBadge");
+      const mVal = document.getElementById("monthlyKpiVal");
+      const mDesc = document.getElementById("monthlyDesc");
+
+      if (isS3) {
+        mCard.classList.remove("locked");
+        mBadge.textContent = "Đã mở • Cấp bậc S3";
+        mVal.textContent = `${total} / 50 khách`;
+        mDesc.textContent = "Mục tiêu tháng của S3: 50 khách/tháng (Lương 1.000.000đ – 1.500.000đ/tháng).";
+      } else {
+        mCard.classList.add("locked");
+        mBadge.textContent = "Tạm khóa • Mở khi lên S3";
+        mVal.textContent = "🔒 Đã khóa";
+        mDesc.textContent = "Chỉ mở khi Admin đưa tài khoản lên cấp bậc S3 (mục tiêu 50 khách/tháng).";
+      }
+
+      // Khách hàng
+      document.getElementById("totalCustomers").textContent = total;
+      document.getElementById("weekProgress").textContent = Math.min(100, Math.round((total / 5) * 100)) + "%";
+      document.getElementById("s3StatusText").textContent = isS3 ? "Đã mở" : "Chưa mở";
+
+      const tbody = document.getElementById("custTableBody");
+      tbody.innerHTML = user.customers.map((c, i) => `
+        <tr>
+          <td>${user.customers.length - i}</td>
+          <td>${c.id}</td>
+          <td>${c.date}</td>
+          <td><button class="btn secondary" style="padding:4px 10px;" onclick="removeCustomer(${i})">Xóa</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="color:var(--muted);">Chưa có khách hàng nào.</td></tr>`;
+
+      // Profile
+      document.getElementById("profName").value = user.fullName || "";
+      document.getElementById("profDob").value = user.dob || "";
+      document.getElementById("profRank").value = rank;
+      document.getElementById("profEmail").value = user.email;
+    }
+
+    if (getCurrentEmail()) renderApp();
+  </script>
+</body>
+</html>
